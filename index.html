@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>MeshCore Tailscale Repeater – Flasher</title>
+<script type="module" src="https://unpkg.com/esp-web-tools@10.4.0/dist/web/install-button.js?module"></script>
+<style>
+:root{color-scheme:dark;--g:#0f6e5c;--gd:#0a4a3d;--bg:#0d1513;--card:#16211e;--line:#2b3b37;--fg:#e4eeea;--muted:#93a8a2;--acc:#5fd1b6;--ok:#2fb36b;--warn:#d9a441;--bad:#e05d50}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--fg);
+ padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+header{background:var(--g);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+header h1{font-size:1.05em;margin:0;line-height:1.25}
+header small{display:block;font-weight:400;opacity:.85;font-size:.78em}
+.lang{display:flex;border:1px solid rgba(255,255,255,.6);border-radius:6px;overflow:hidden;flex:none}
+.lang button{background:transparent;color:#fff;border:0;padding:6px 10px;font-size:.85em;cursor:pointer}
+.lang button.on{background:#fff;color:var(--gd);font-weight:700}
+main{max-width:600px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+h2{color:var(--acc);font-size:1em;margin:0 0 10px}
+h3{font-size:.92em;color:var(--fg);margin:14px 0 6px;border-bottom:1px solid var(--line);padding-bottom:4px}
+ol{padding-left:20px;margin:0}li{margin:6px 0}
+p,li{line-height:1.45}.muted{color:var(--muted);font-size:.88em}
+a{color:var(--acc)}code{background:var(--bg);padding:1px 5px;border-radius:4px}
+.btn{display:block;width:100%;padding:14px;border-radius:8px;font-size:1.05em;font-weight:700;cursor:pointer;font-family:inherit}
+.btn.main{background:var(--g);color:#fff;border:0}
+.btn.sec{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.btn:disabled{opacity:.45;cursor:default}
+.warn{color:#f0d29a}
+.card.dev{border-color:var(--acc)}
+.card.pdf{border-color:var(--acc);background:#13303a;font-size:1.05em}.card.pdf a{font-weight:700}
+.card.pw{border-color:#6b4d12;background:#2b2210}
+.card.cfg{border-color:var(--acc)}
+.pwline{font-size:1.1em;margin:0 0 10px}.pwline .big{font-size:1.25em;color:#fff;background:var(--bg);padding:2px 8px;border-radius:6px;font-family:monospace}
+.card.er{border-color:#8a2b2b}.card.er .btn.sec{color:#f3b7b7;border-color:#f3b7b7}
+#erlog{display:none;white-space:pre-wrap;background:var(--bg);border-radius:6px;padding:8px;font-size:.8em;max-height:180px;overflow:auto;margin:10px 0 0}
+.devname{font-size:1.2em;font-weight:700;margin:0 0 6px;color:#fff}
+p.credit{color:var(--muted);font-size:.78em;text-align:center;margin:4px 0 20px}
+label{display:block;font-size:.85em;color:var(--muted);margin:10px 0 3px}
+input,select{width:100%;padding:9px 10px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:.95em}
+input:focus,select:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.row2>div,.row4>div{min-width:0}
+.hint{font-size:.78em;color:var(--muted);margin:3px 0 0}
+.chk{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--fg);font-size:.92em}.chk input{width:auto}
+.bar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.bar .btn{flex:1;min-width:140px;padding:11px;font-size:.95em}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-weight:700;font-size:.82em;color:#fff}
+.pill.ok{background:var(--ok)}.pill.warn{background:var(--warn);color:#1a1a1a}.pill.bad{background:var(--bad)}
+.st{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.88em;margin:6px 0 0}.st span:nth-child(odd){color:var(--muted)}
+.st span:nth-child(even){word-break:break-all}
+#cfgmsg{margin:10px 0 0;font-size:.9em;min-height:1.2em}#cfgmsg.err{color:var(--bad)}#cfgmsg.ok{color:var(--ok)}
+#con{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;font-size:.78em;height:170px;overflow:auto;margin:8px 0 0;font-family:ui-monospace,Consolas,monospace}
+.conin{display:flex;gap:8px;margin-top:8px}.conin input{flex:1;font-family:ui-monospace,Consolas,monospace}.conin button{flex:none;width:auto;padding:9px 14px;font-size:.9em}
+#cfgform[hidden],#cfgbody[hidden]{display:none!important}
+details summary{cursor:pointer;color:var(--acc);font-size:.92em;margin-top:12px}
+@media (max-width:420px){.row4{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<header><h1>MeshCore Tailscale Repeater<small data-i="sub"></small></h1>
+<div class="lang"><button type="button" id="b-en" onclick="setLang('en')">EN</button><button type="button" id="b-hr" onclick="setLang('hr')">HR</button></div></header>
+<main>
+
+<div class="card dev">
+<h2 data-i="d_t"></h2>
+<p class="devname">Seeed Studio XIAO ESP32-S3 + Wio-SX1262</p>
+<p class="muted" data-h="d_1"></p>
+<p class="warn" data-h="d_2"></p>
+</div>
+
+<div class="card pdf"><p data-h="pdf" style="margin:0"></p></div>
+
+<div class="card">
+<h2 data-i="i_t"></h2>
+<ol>
+<li data-h="i_1"></li>
+<li data-h="i_2"></li>
+<li data-h="i_3"></li>
+<li data-h="i_4"></li>
+<li data-h="i_5"></li>
+</ol>
+<p style="margin-top:16px">
+<esp-web-install-button id="inst" manifest="manifest.json">
+  <button slot="activate" class="btn main" data-i="i_btn"></button>
+  <span slot="unsupported" class="warn" data-i="unsup"></span>
+  <span slot="not-allowed" class="warn" data-i="https"></span>
+</esp-web-install-button>
+</p>
+<p class="muted" data-h="i_note"></p>
+</div>
+
+<div class="card">
+<h2 data-i="u_t"></h2>
+<p data-h="u_1"></p>
+<p class="muted" data-h="u_2"></p>
+<p style="margin-top:14px">
+<esp-web-install-button id="upd" manifest="manifest-update.json">
+  <button slot="activate" class="btn sec" data-i="u_btn"></button>
+  <span slot="unsupported" class="warn" data-i="unsup"></span>
+  <span slot="not-allowed" class="warn" data-i="https"></span>
+</esp-web-install-button>
+</p>
+<p class="muted" data-h="u_3"></p>
+</div>
+
+<div class="card cfg" id="cfg">
+<h2 data-i="c_t"></h2>
+<p data-h="c_1"></p>
+<p class="muted" data-h="c_2"></p>
+<div class="bar"><button type="button" class="btn main" id="c_conn" data-i="c_conn" onclick="cfgConnect()"></button>
+<button type="button" class="btn sec" id="c_disc" data-i="c_disc" onclick="cfgDisconnect()" disabled></button></div>
+<p id="cfgmsg"></p>
+
+<div id="cfgbody" hidden>
+<h3 data-i="g_st"></h3>
+<div class="st">
+<span data-i="s_fw"></span><span id="s_fw">-</span>
+<span>WiFi</span><span id="s_wifi">-</span>
+<span>Internet</span><span id="s_inet">-</span>
+<span>Tailscale</span><span id="s_ts">-</span>
+<span data-i="s_br"></span><span id="s_br">-</span>
+</div>
+<div class="bar"><button type="button" class="btn sec" data-i="c_refresh" onclick="cfgStatus()"></button></div>
+
+<form id="cfgform" onsubmit="cfgSave(event)" autocomplete="off">
+<h3>WiFi &amp; Tailscale</h3>
+<label data-i="f_ssid"></label><input id="f_ssid" maxlength="31">
+<label data-i="f_wpwd"></label><input id="f_wpwd" type="password" maxlength="63" data-keep="1">
+<label data-i="f_auth"></label><input id="f_auth" type="password" maxlength="95" data-keep="1">
+<p class="hint" data-i="f_auth_h"></p>
+<label data-i="f_secret"></label><input id="f_secret" maxlength="15">
+<p class="hint" data-i="f_secret_h"></p>
+<label class="chk"><input type="checkbox" id="f_ben"> <span data-i="f_ben"></span></label>
+
+<h3 data-i="g_node"></h3>
+<label data-i="f_name"></label><input id="f_name" maxlength="31">
+<div class="row2"><div><label data-i="f_apwd"></label><input id="f_apwd" type="password" maxlength="15" data-keep="1"></div>
+<div><label data-i="f_gpwd"></label><input id="f_gpwd" type="password" maxlength="15" data-keep="1"></div></div>
+<div class="row2"><div><label data-i="f_lat"></label><input id="f_lat" type="number" step="any" min="-90" max="90"></div>
+<div><label data-i="f_lon"></label><input id="f_lon" type="number" step="any" min="-180" max="180"></div></div>
+
+<h3 data-i="g_radio"></h3>
+<label data-i="f_preset"></label><select id="f_preset" onchange="applyPreset()"></select>
+<div class="row4"><div><label data-i="f_freq"></label><input id="f_freq" type="number" step="0.001" min="150" max="2500"></div>
+<div><label data-i="f_bw"></label><select id="f_bw"></select></div>
+<div><label>SF</label><select id="f_sf"></select></div>
+<div><label>CR</label><select id="f_cr"></select></div></div>
+<div class="row2"><div><label data-i="f_tx"></label><input id="f_tx" type="number" min="-9" max="30"></div>
+<div><label data-i="f_hash"></label><select id="f_hash"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div></div>
+
+<h3 data-i="g_adv"></h3>
+<div class="row2"><div><label data-i="f_adv"></label><input id="f_adv" type="number" min="0" max="240"></div>
+<div><label data-i="f_fadv"></label><input id="f_fadv" type="number" min="0" max="168"></div></div>
+
+<div class="bar"><button type="submit" class="btn main" id="c_save" data-i="c_save"></button>
+<button type="button" class="btn sec" id="c_reboot" data-i="c_reboot" onclick="cfgReboot()"></button></div>
+<p class="hint" data-i="c_keep"></p>
+</form>
+
+<details><summary data-i="c_con"></summary>
+<pre id="con"></pre>
+<div class="conin"><input id="conin" placeholder="get tailscale.status" onkeydown="if(event.key=='Enter'){event.preventDefault();conSend()}">
+<button type="button" class="btn sec" data-i="c_send" onclick="conSend()"></button></div>
+</details>
+</div>
+</div>
+
+<div class="card er">
+<h2 data-i="e_t"></h2>
+<p data-h="e_1"></p>
+<p class="muted" data-h="e_2"></p>
+<p style="margin-top:14px"><button type="button" class="btn sec" id="erbtn" data-i="e_btn"></button></p>
+<pre id="erlog"></pre>
+</div>
+
+<div class="card pw">
+<h2 data-i="a_t"></h2>
+<p class="pwline"><span data-i="pw_ap"></span> <b>MeshCore-TS-Repeater-XXXX</b><br><span data-i="pw_pw"></span> <b class="big">password</b></p>
+<p data-h="a_1"></p>
+<p class="muted" data-h="links"></p>
+</div>
+<p class="credit" data-i="credit"></p>
+</main>
+<script>
+var VER='v1.19-tsr.0.1';
+var REPO='https://github.com/petelash/meshcore-tailscale-repeater';
+var PDF_HR='docs/MeshCore-Tailscale-Repeater_upute_HR.pdf',PDF_EN='docs/MeshCore-Tailscale-Repeater_guide_EN.pdf';
+var T={hr:{sub:"Flasher i postavke · "+VER,
+d_t:"Uređaj",
+d_1:"Seeed Studio <b>XIAO ESP32S3 &amp; Wio-SX1262 Kit</b> (XIAO ESP32-S3 s 8 MB flasha i 8 MB PSRAM-a, s Wio-SX1262 LoRa pločicom). MeshCore repeater koji preko Tailscalea povezuje udaljene LoRa mreže.",
+d_2:"⚠️ Samo za ovaj uređaj. Ne flashaj na druge ploče (Heltec, LilyGO, RAK, obični XIAO ESP32-S3 bez Wio-SX1262, XIAO nRF52840 …): neće raditi.",
+pdf:"📘 <b>Upute (PDF):</b> <a href=\""+PDF_HR+"\">preuzmi upute</a> · <a href=\""+PDF_EN+"\">English</a><br><span class=\"muted\">Što je Tailscale most, Tailscale ključ, flashanje, postavljanje, provjera.</span>",
+i_t:"Prva instalacija",
+i_1:"Otvori ovu stranicu u <b>Chromeu ili Edgeu</b> na računalu.",
+i_2:"Spoji uređaj USB-C kabelom (s podatkovnim linijama). Antenu spoji prije uključivanja.",
+i_3:"Klikni <b>Instaliraj</b> i odaberi port uređaja.<br><span class=\"muted\">Ako se port ne pojavi: drži tipku <b>B</b> (BOOT), kratko pritisni <b>R</b> (RESET), pusti B, pa pokušaj ponovno.</span>",
+i_4:"Pričekaj kraj: flasher prvo obriše cijeli uređaj, pa upiše firmware (1 do 2 minute).",
+i_5:"Pritisni <b>R</b> (RESET) na uređaju, pa podesi uređaj u kartici <b>Postavke preko USB-a</b> ispod (ili preko WiFi portala).",
+i_btn:"Instaliraj",
+i_note:"Briše sve na uređaju. Koristi za prvu instalaciju ili prelazak s drugog firmwarea.",
+u_t:"Nadogradnja (zadrži postavke)",
+u_1:"Za repeater na kojem <b>već radi</b> MeshCore Tailscale Repeater ili raniji Tailscale Bridge firmware. <b>Ne briše ništa</b>: WiFi, Tailscale prijava (ista 100.x adresa), tajni ključ mosta, radio postavke, lozinke i identitet čvora ostaju.",
+u_2:"Repeater koji je na mreži možeš nadograditi i bez USB-a: naredba <code>ota update</code> (i daljinski iz MeshCore aplikacije) ili gumb <b>Nadogradi sada</b> na status stranici čvora.",
+u_btn:"Nadogradi (zadrži postavke)",
+u_3:"Ako se nakon nadogradnje pojavi kvačica \"Erase device\", <b>ne označavaj je</b>.",
+c_t:"Postavke preko USB-a",
+c_1:"Nakon instalacije ili nadogradnje ovdje možeš <b>potpuno podesiti</b> repeater: WiFi, Tailscale, tajni ključ mosta, naziv, lozinke, lokaciju i radio. Stranica razgovara s uređajem izravno preko USB kabela.",
+c_2:"Lozinke i Tailscale ključ idu samo s ovog računala na uređaj, nikamo na internet. Prazno polje lozinke ili ključa znači \"zadrži postojeće\".",
+c_conn:"Spoji se na repeater",c_disc:"Odspoji",c_refresh:"Osvježi status",c_save:"Spremi promjene",c_reboot:"Restartaj uređaj",
+c_keep:"Spremaju se samo promijenjena polja. WiFi, Tailscale i most primjenjuju se nakon restarta.",
+c_con:"Konzola (napredno)",c_send:"Pošalji",
+g_st:"Stanje",s_fw:"Firmware",s_br:"Most",
+g_node:"Repeater",g_radio:"Radio (LoRa)",g_adv:"Advertisi",
+f_ssid:"WiFi mreža (SSID, 2,4 GHz)",f_wpwd:"WiFi lozinka",f_auth:"Tailscale auth ključ",
+f_auth_h:"Iz login.tailscale.com → Settings → Keys (počinje s tskey-auth-).",
+f_secret:"Tajni ključ mosta",f_secret_h:"1-15 znakova, isti na svim repeaterima koje povezuješ.",
+f_ben:"Most uključen",
+f_name:"Naziv čvora",f_apwd:"Admin lozinka",f_gpwd:"Guest lozinka",f_lat:"Geografska širina",f_lon:"Geografska dužina",
+f_preset:"Preset regije",f_freq:"Frekvencija (MHz)",f_bw:"BW (kHz)",f_tx:"Snaga (dBm)",f_hash:"Path hash (bajta)",
+f_adv:"Lokalni advert (min, 0=isključeno, 60-240)",f_fadv:"Flood advert (h, 0=isključeno, 3-168)",
+p_keep:"(zadrži postojeću)",p_custom:"Prilagođeno",
+m_nos:"Ovaj preglednik ne podržava USB vezu. Koristi Chrome ili Edge na računalu.",
+m_conn:"Spajanje…",m_read:"Čitam postavke…",m_ok:"Spojeno. Postavke učitane.",m_noans:"Uređaj ne odgovara. Je li firmware instaliran i uređaj pokrenut (pritisni R)? Zatvori druge programe koji koriste port.",
+m_notsr:"Upozorenje: ovo ne izgleda kao MeshCore Tailscale Repeater firmware (ver: ",
+m_saving:"Spremam…",m_saved:"Spremljeno: ",m_nochg:"Nema promjena.",m_err:"Greška: ",m_rebq:"Restartati uređaj sada?",m_reb:"Uređaj se restartira. Za nastavak klikni Spoji se ponovno za ~10 s.",
+m_inv:"Neispravna vrijednost: ",m_disc:"Odspojeno.",m_busy:"Port je zauzet. Odspoji se ovdje prije instalacije ili zatvori druge programe.",
+e_t:"Brisanje flasha",e_1:"Briše <b>cijeli flash</b> uređaja: firmware, postavke, Tailscale prijavu i identitet čvora. Koristi ako uređaj ne pokreće firmware (npr. u serijskom ispisu stalno <code>invalid header</code>).",e_2:"Nakon brisanja klikni <b>Instaliraj</b> iznad.",e_btn:"Obriši flash",e_conf:"Obrisati CIJELI flash uređaja? Ovo se ne može poništiti.",e_conn:"Spajanje…",e_chip:"Čip: ",e_run:"Brišem flash, može potrajati do 1 minute…",e_done:"Gotovo: flash je obrisan. Sad klikni Instaliraj.",e_err:"Greška: ",
+a_t:"Postavljanje bez računala (WiFi portal)",pw_ap:"WiFi mreža uređaja:",pw_pw:"Lozinka:",
+a_1:"Novi uređaj sam podigne WiFi portal. Na mobitelu se spoji na <code>MeshCore-TS-Repeater-XXXX</code> (lozinka <code>password</code>), stranica se otvori sama (ili <a href=\"http://192.168.4.1/\">http://192.168.4.1/</a>). Kasnije ga otvara <b>tipka na Wio modulu</b>.",
+links:"📘 <b><a href=\""+PDF_HR+"\">PDF upute</a></b> · <a href=\""+REPO+"/releases\">Izdanja</a> · <a href=\""+REPO+"\">GitHub</a>",
+unsup:"Ovaj preglednik ne podržava flashanje preko USB-a. Koristi Chrome ili Edge na računalu.",
+https:"Stranica mora biti otvorena preko HTTPS-a.",
+credit:"© 2026 Marinko Vrbanić · MeshCore Hrvatska · MIT licenca · Neslužbeni projekt, nije povezan s MeshCore projektom ni s Tailscale Inc."},
+en:{sub:"Flasher & settings · "+VER,
+d_t:"Device",
+d_1:"Seeed Studio <b>XIAO ESP32S3 &amp; Wio-SX1262 Kit</b> (XIAO ESP32-S3 with 8 MB flash and 8 MB PSRAM, with the Wio-SX1262 LoRa board). A MeshCore repeater that links distant LoRa meshes over Tailscale.",
+d_2:"⚠️ For this device only. Do not flash it to other boards (Heltec, LilyGO, RAK, a plain XIAO ESP32-S3 without the Wio-SX1262, XIAO nRF52840 …): it will not work.",
+pdf:"📘 <b>Guide (PDF):</b> <a href=\""+PDF_EN+"\">download the guide</a> · <a href=\""+PDF_HR+"\">Hrvatski</a><br><span class=\"muted\">What the Tailscale bridge is, the Tailscale key, flashing, setup, checking it works.</span>",
+i_t:"First installation",
+i_1:"Open this page in <b>Chrome or Edge</b> on a computer.",
+i_2:"Connect the device with a USB-C cable (one with data lines). Attach the antenna before powering it.",
+i_3:"Click <b>Install</b> and choose the device's port.<br><span class=\"muted\">If no port shows up: hold button <b>B</b> (BOOT), briefly press <b>R</b> (RESET), release B and try again.</span>",
+i_4:"Wait until it finishes: the flasher first erases the whole device, then writes the firmware (1 to 2 minutes).",
+i_5:"Press <b>R</b> (RESET) on the device, then set it up in the <b>Settings over USB</b> card below (or through the WiFi portal).",
+i_btn:"Install",
+i_note:"Erases everything on the device. Use for the first installation or when coming from another firmware.",
+u_t:"Update (keep settings)",
+u_1:"For a repeater that <b>already runs</b> MeshCore Tailscale Repeater or the earlier Tailscale Bridge firmware. <b>Erases nothing</b>: WiFi, Tailscale login (same 100.x address), bridge secret, radio settings, passwords and the node identity are kept.",
+u_2:"A repeater that is online can also be updated without USB: the <code>ota update</code> command (also remotely from the MeshCore app) or the <b>Update now</b> button on the node's status page.",
+u_btn:"Update (keep settings)",
+u_3:"If an \"Erase device\" checkbox shows up during the update, <b>leave it unticked</b>.",
+c_t:"Settings over USB",
+c_1:"After installing or updating you can <b>fully set up</b> the repeater here: WiFi, Tailscale, bridge secret, name, passwords, location and radio. The page talks to the device directly over the USB cable.",
+c_2:"Passwords and the Tailscale key go only from this computer to the device, nowhere on the internet. An empty password or key field means \"keep the current one\".",
+c_conn:"Connect to the repeater",c_disc:"Disconnect",c_refresh:"Refresh status",c_save:"Save changes",c_reboot:"Restart the device",
+c_keep:"Only changed fields are saved. WiFi, Tailscale and bridge changes apply after a restart.",
+c_con:"Console (advanced)",c_send:"Send",
+g_st:"Status",s_fw:"Firmware",s_br:"Bridge",
+g_node:"Repeater",g_radio:"Radio (LoRa)",g_adv:"Adverts",
+f_ssid:"WiFi network (SSID, 2.4 GHz)",f_wpwd:"WiFi password",f_auth:"Tailscale auth key",
+f_auth_h:"From login.tailscale.com → Settings → Keys (starts with tskey-auth-).",
+f_secret:"Bridge secret key",f_secret_h:"1-15 characters, the same on every repeater you link.",
+f_ben:"Bridge enabled",
+f_name:"Node name",f_apwd:"Admin password",f_gpwd:"Guest password",f_lat:"Latitude",f_lon:"Longitude",
+f_preset:"Region preset",f_freq:"Frequency (MHz)",f_bw:"BW (kHz)",f_tx:"TX power (dBm)",f_hash:"Path hash (bytes)",
+f_adv:"Local advert (min, 0=off, 60-240)",f_fadv:"Flood advert (h, 0=off, 3-168)",
+p_keep:"(keep current)",p_custom:"Custom",
+m_nos:"This browser can't talk to USB devices. Use Chrome or Edge on a computer.",
+m_conn:"Connecting…",m_read:"Reading settings…",m_ok:"Connected. Settings loaded.",m_noans:"The device does not answer. Is the firmware installed and running (press R)? Close other programs using the port.",
+m_notsr:"Warning: this does not look like MeshCore Tailscale Repeater firmware (ver: ",
+m_saving:"Saving…",m_saved:"Saved: ",m_nochg:"No changes.",m_err:"Error: ",m_rebq:"Restart the device now?",m_reb:"The device is restarting. Click Connect again in ~10 s to continue.",
+m_inv:"Invalid value: ",m_disc:"Disconnected.",m_busy:"The port is busy. Disconnect here before installing, or close other programs.",
+e_t:"Erase flash",e_1:"Erases the device's <b>entire flash</b>: firmware, settings, Tailscale login and the node identity. Use it if the device does not start the firmware (e.g. the serial output keeps showing <code>invalid header</code>).",e_2:"After erasing, click <b>Install</b> above.",e_btn:"Erase flash",e_conf:"Erase the device's ENTIRE flash? This cannot be undone.",e_conn:"Connecting…",e_chip:"Chip: ",e_run:"Erasing flash, this can take up to 1 minute…",e_done:"Done: the flash is erased. Now click Install.",e_err:"Error: ",
+a_t:"Setup without a computer (WiFi portal)",pw_ap:"Device WiFi network:",pw_pw:"Password:",
+a_1:"A new device starts a WiFi portal by itself. On your phone join <code>MeshCore-TS-Repeater-XXXX</code> (password <code>password</code>); the page opens by itself (or <a href=\"http://192.168.4.1/\">http://192.168.4.1/</a>). Later the <b>button on the Wio module</b> opens it.",
+links:"📘 <b><a href=\""+PDF_EN+"\">PDF guide</a></b> · <a href=\""+REPO+"/releases\">Releases</a> · <a href=\""+REPO+"\">GitHub</a>",
+unsup:"This browser can't flash over USB. Use Chrome or Edge on a computer.",
+https:"The page must be opened over HTTPS.",
+credit:"© 2026 Marinko Vrbanić · MeshCore Hrvatska · MIT licence · Unofficial project, not affiliated with MeshCore or Tailscale Inc."}};
+var LANG='hr';
+function tx(k){return T[LANG][k]!==undefined?T[LANG][k]:k;}
+function setLang(l){
+  LANG=l;document.documentElement.lang=l;
+  document.getElementById('b-en').className=l=='en'?'on':'';
+  document.getElementById('b-hr').className=l=='hr'?'on':'';
+  var e=document.querySelectorAll('[data-i]');for(var i=0;i<e.length;i++)e[i].textContent=tx(e[i].getAttribute('data-i'));
+  e=document.querySelectorAll('[data-h]');for(i=0;i<e.length;i++)e[i].innerHTML=tx(e[i].getAttribute('data-h'));
+  e=document.querySelectorAll('[data-keep]');for(i=0;i<e.length;i++)e[i].placeholder=tx('p_keep');
+  fillPresets();
+  try{localStorage.setItem('mcl',l)}catch(x){}
+}
+
+// ---------------- Settings over USB (Web Serial, MeshCore CLI) ----------------
+// Region presets: same list as the device's WiFi portal [name, MHz, kHz, SF, CR, path hash bytes or 0]
+var P=[["Australia",915.8,250,10,5,0],["Australia (Narrow)",916.575,62.5,7,7,0],["Australia (Mid)",915.075,125,9,5,0],
+["Australia: SA, WA",923.125,62.5,8,8,0],["Australia: QLD",923.125,62.5,8,5,0],["Brazil",923.125,62.5,8,8,0],
+["Canada",910.525,62.5,7,5,3],["Costa Rica",910.525,125,11,5,0],["EU/UK (Narrow)",869.618,62.5,8,8,0],
+["EU/UK (Deprecated)",869.525,250,11,5,0],["Czech Republic (Narrow)",869.432,62.5,7,5,2],["EU 433MHz (Long Range)",433.65,250,11,5,0],
+["EU 433MHz (Narrow)",433.65,62.5,8,8,0],["Hungary",869.618,62.5,7,5,2],["Netherlands",869.618,62.5,7,5,0],
+["Netherlands (Limburg)",869.618,62.5,8,8,2],["New Zealand (Narrow)",917.375,62.5,7,5,2],["New Zealand (Gisborne)",917.375,250,11,5,1],
+["Portugal 433",433.375,62.5,9,6,0],["Portugal 868",869.618,62.5,7,6,0],["Slovakia",869.618,62.5,7,5,2],
+["Switzerland",869.618,62.5,8,8,0],["USA",910.525,62.5,7,5,0],["USA - Southern California",927.875,62.5,7,5,3],
+["Vietnam (Narrow)",920.25,62.5,8,5,0],["Vietnam (Deprecated)",920.25,250,11,5,0]];
+var BWS=[7.8,10.4,15.6,20.8,31.25,41.7,62.5,125,250,500];
+function $(i){return document.getElementById(i)}
+function opts(id,list){var s=$(id),h='';for(var i=0;i<list.length;i++)h+='<option value="'+list[i]+'">'+list[i]+'</option>';s.innerHTML=h;}
+opts('f_bw',BWS);opts('f_sf',[5,6,7,8,9,10,11,12]);opts('f_cr',[5,6,7,8]);
+function fillPresets(){var s=$('f_preset'),v=s.value,h='<option value="-1">'+tx('p_custom')+'</option>';
+  for(var i=0;i<P.length;i++)h+='<option value="'+i+'">'+P[i][0]+'</option>';s.innerHTML=h;s.value=v||'-1';}
+function applyPreset(){var i=+$('f_preset').value;if(i<0)return;var p=P[i];
+  $('f_freq').value=p[1];$('f_bw').value=String(p[2]);$('f_sf').value=String(p[3]);$('f_cr').value=String(p[4]);if(p[5])$('f_hash').value=String(p[5]);}
+function matchPreset(){var f=+$('f_freq').value,b=+$('f_bw').value,sf=+$('f_sf').value,cr=+$('f_cr').value,m=-1;
+  for(var i=0;i<P.length;i++)if(Math.abs(P[i][1]-f)<0.002&&P[i][2]==b&&P[i][3]==sf&&P[i][4]==cr){m=i;break;}$('f_preset').value=String(m);}
+['f_freq','f_bw','f_sf','f_cr'].forEach(function(id){$(id).addEventListener('change',matchPreset)});
+
+var port=null,reader=null,writer=null,rx='',lineWait=null,queue=Promise.resolve(),orig={},alive=false;
+function msg(t,cls){var m=$('cfgmsg');m.textContent=t||'';m.className=cls||'';}
+function con(t){var c=$('con');c.textContent+=t;if(c.textContent.length>40000)c.textContent=c.textContent.slice(-30000);c.scrollTop=c.scrollHeight;}
+async function readLoop(){
+  var dec=new TextDecoder();
+  while(port&&port.readable&&alive){
+    reader=port.readable.getReader();
+    try{for(;;){var r=await reader.read();if(r.done)break;var s=dec.decode(r.value,{stream:true});rx+=s;con(s.replace(/\x1b\[[0-9;]*m/g,''));if(lineWait)lineWait();}}
+    catch(e){}finally{try{reader.releaseLock()}catch(e){}}
+  }
+}
+// Send one CLI command, resolve with its reply (the text after "-> ", without a leading "> ").
+function cmd(c,ms){
+  var run=async function(){
+    rx='';var enc=new TextEncoder();
+    await writer.write(enc.encode(c+'\r'));
+    var t0=Date.now(),lim=ms||2000;
+    for(;;){
+      var m=/(^|\n)\s*-> ?([^\r\n]*)\r?\n/.exec(rx);
+      if(m)return m[2].replace(/^> ?/,'').trim();
+      if(Date.now()-t0>lim)return null;
+      await new Promise(function(res){lineWait=res;setTimeout(res,100);});lineWait=null;
+    }
+  };
+  var p=queue.then(run,run);queue=p.catch(function(){});return p;
+}
+function setUi(on){$('c_conn').disabled=on;$('c_disc').disabled=!on;$('cfgbody').hidden=!on;}
+async function cfgConnect(){
+  if(!('serial' in navigator)){msg(tx('m_nos'),'err');return;}
+  try{port=await navigator.serial.requestPort();}catch(e){return;}
+  msg(tx('m_conn'));
+  try{await port.open({baudRate:115200});}catch(e){msg(tx('m_busy')+' ('+e.message+')','err');port=null;return;}
+  try{await port.setSignals({dataTerminalReady:false,requestToSend:false});}catch(e){}
+  alive=true;writer=port.writable.getWriter();readLoop();
+  await new Promise(function(r){setTimeout(r,400)});
+  msg(tx('m_read'));
+  var v=await cmd('ver',2500);
+  if(v===null){v=await cmd('ver',2500);}
+  if(v===null){msg(tx('m_noans'),'err');await cfgDisconnect(true);return;}
+  setUi(true);$('s_fw').textContent=v;
+  await cfgLoad();await cfgStatus();
+  msg(v.indexOf('tsr')<0&&v.indexOf('v1.18.0.')<0?tx('m_notsr')+v+')':tx('m_ok'),v.indexOf('tsr')<0&&v.indexOf('v1.18.0.')<0?'err':'ok');
+}
+async function cfgDisconnect(silent){
+  alive=false;
+  try{if(reader)await reader.cancel();}catch(e){}
+  try{if(writer){writer.releaseLock();}}catch(e){}
+  try{if(port)await port.close();}catch(e){}
+  port=null;reader=null;writer=null;setUi(false);if(!silent)msg(tx('m_disc'));
+}
+async function get(k){var r=await cmd('get '+k);return r===null?'':r;}
+async function cfgLoad(){
+  var o={};
+  o.ssid=await get('wifi.ssid');o.secret=await get('bridge.secret');o.ben=(await get('bridge.enabled'))=='on';
+  o.name=await get('name');o.lat=await get('lat');o.lon=await get('lon');
+  var r=(await get('radio')).split(',');o.freq=r[0]?(+r[0]).toFixed(3):'';o.bw=r[1]?String(+r[1]):'';o.sf=r[2]||'';o.cr=r[3]||'';
+  o.tx=await get('tx');var hm=parseInt(await get('path.hash.mode'));o.hash=isNaN(hm)?'1':String(Math.min(3,Math.max(1,hm+1)));
+  o.adv=await get('advert.interval');o.fadv=await get('flood.advert.interval');
+  orig=o;
+  $('f_ssid').value=o.ssid;$('f_secret').value=o.secret;$('f_ben').checked=o.ben;$('f_name').value=o.name;
+  $('f_lat').value=o.lat;$('f_lon').value=o.lon;$('f_freq').value=o.freq;
+  if(o.bw&&BWS.indexOf(+o.bw)<0){var s=$('f_bw');s.innerHTML+='<option value="'+o.bw+'">'+o.bw+'</option>';}
+  $('f_bw').value=o.bw;$('f_sf').value=o.sf;$('f_cr').value=o.cr;$('f_tx').value=o.tx;$('f_hash').value=o.hash;
+  $('f_adv').value=o.adv;$('f_fadv').value=o.fadv;
+  ['f_wpwd','f_auth','f_apwd','f_gpwd'].forEach(function(id){$(id).value='';});
+  matchPreset();
+}
+function pill(c,t){return '<span class="pill '+c+'">'+t+'</span>';}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]});}
+async function cfgStatus(){
+  var s=await cmd('get tailscale.status',2500);if(s===null)return;
+  if(/not running/.test(s)){$('s_wifi').innerHTML=pill('warn','-');$('s_inet').textContent='-';$('s_ts').innerHTML=pill('warn',esc(s));$('s_br').textContent='-';return;}
+  var g=function(k){var m=new RegExp('\\b'+k+'=(\\S+)').exec(s);return m?m[1]:'';};
+  var w=/wifi=(\w+) \(([^)]*)\)/.exec(s)||[];
+  $('s_wifi').innerHTML=(w[1]=='up'?pill('ok','OK'):pill('bad',esc(w[1]||'-')))+' '+esc(w[2]||'');
+  $('s_inet').innerHTML=g('internet')=='ok'?pill('ok','OK'):pill('warn',esc(g('internet')||'-'));
+  var ts=g('ts');$('s_ts').innerHTML=(ts=='connected'?pill('ok',ts):pill('warn',esc(ts||'-')))+' '+esc(g('ip'))+' · peers '+esc(g('peers'));
+  $('s_br').textContent='link '+g('link')+' · tx '+g('tx')+' · rx '+g('rx')+' · rej '+g('rej')+' · txfail '+g('txfail')+' · dup '+g('dup');
+}
+function num(id,lo,hi,label){var v=$(id).value.trim();if(v===''||isNaN(+v)||+v<lo||+v>hi)throw tx('m_inv')+label;return v;}
+async function cfgSave(ev){
+  ev.preventDefault();
+  var c=[],L=function(k){return tx(k)};
+  try{
+    var o=orig,v;
+    v=$('f_ssid').value.trim();if(v!=o.ssid){if(!v)throw L('m_inv')+L('f_ssid');c.push(['set wifi.ssid '+v,L('f_ssid')]);}
+    v=$('f_wpwd').value;if(v)c.push(['set wifi.password '+v,L('f_wpwd')]);
+    v=$('f_auth').value.trim();if(v){if(v.indexOf('tskey-')!=0)throw L('m_inv')+L('f_auth');c.push(['set tailscale.authkey '+v,L('f_auth')]);}
+    v=$('f_secret').value;if(v!=o.secret){if(v.length<1||v.length>15)throw L('m_inv')+L('f_secret');c.push(['set bridge.secret '+v,L('f_secret')]);}
+    if($('f_ben').checked!=o.ben)c.push(['set bridge.enabled '+($('f_ben').checked?'on':'off'),L('f_ben')]);
+    v=$('f_name').value.trim();if(v!=o.name){if(!v)throw L('m_inv')+L('f_name');c.push(['set name '+v,L('f_name')]);}
+    v=$('f_apwd').value;if(v)c.push(['password '+v,L('f_apwd')]);
+    v=$('f_gpwd').value;if(v)c.push(['set guest.password '+v,L('f_gpwd')]);
+    v=num('f_lat',-90,90,L('f_lat'));if(+v!=+o.lat)c.push(['set lat '+v,L('f_lat')]);
+    v=num('f_lon',-180,180,L('f_lon'));if(+v!=+o.lon)c.push(['set lon '+v,L('f_lon')]);
+    var f=num('f_freq',150,2500,L('f_freq')),bw=$('f_bw').value,sf=$('f_sf').value,cr=$('f_cr').value;
+    if(Math.abs(+f-(+o.freq))>0.0005||+bw!=+o.bw||sf!=o.sf||cr!=o.cr)c.push(['set radio '+f+','+bw+','+sf+','+cr,L('g_radio')]);
+    v=num('f_tx',-9,30,L('f_tx'));if(+v!=+o.tx)c.push(['set tx '+v,L('f_tx')]);
+    v=$('f_hash').value;if(v!=o.hash)c.push(['set path.hash.mode '+(+v-1),L('f_hash')]);
+    v=num('f_adv',0,240,L('f_adv'));if(+v!=+o.adv)c.push(['set advert.interval '+v,L('f_adv')]);
+    v=num('f_fadv',0,168,L('f_fadv'));if(+v!=+o.fadv)c.push(['set flood.advert.interval '+v,L('f_fadv')]);
+  }catch(e){msg(String(e),'err');return;}
+  if(!c.length){msg(tx('m_nochg'));return;}
+  $('c_save').disabled=true;msg(tx('m_saving'));
+  var done=[],errs=[];
+  for(var i=0;i<c.length;i++){
+    var r=await cmd(c[i][0],3000);
+    if(r===null||/^err/i.test(r))errs.push(c[i][1]+(r?': '+r:''));else done.push(c[i][1]);
+  }
+  $('c_save').disabled=false;
+  await cfgLoad();
+  if(errs.length)msg(tx('m_err')+errs.join('; '),'err');
+  else msg(tx('m_saved')+done.join(', ')+'. '+tx('c_keep'),'ok');
+}
+async function cfgReboot(){
+  if(!confirm(tx('m_rebq')))return;
+  try{var enc=new TextEncoder();await writer.write(enc.encode('reboot\r'));}catch(e){}
+  await new Promise(function(r){setTimeout(r,500)});
+  await cfgDisconnect(true);msg(tx('m_reb'),'ok');
+}
+async function conSend(){var i=$('conin'),c=i.value.trim();if(!c||!writer)return;i.value='';var r=await cmd(c,3000);if(r===null)con('\n[no reply]\n');}
+// The installer needs the port: release it first.
+['inst','upd'].forEach(function(id){$(id).addEventListener('click',function(){if(port)cfgDisconnect(true);},true);});
+
+var s=null;try{s=localStorage.getItem('mcl')}catch(x){}
+if(!s)s=((navigator.language||'en').toLowerCase().indexOf('hr')==0)?'hr':'en';
+setLang(s);
+</script>
+<script type="module">
+import {ESPLoader,Transport} from "https://unpkg.com/esptool-js@0.5.4/bundle.js";
+var btn=document.getElementById('erbtn'),out=document.getElementById('erlog');
+function log(t){out.style.display='block';out.textContent+=t+'\n';out.scrollTop=out.scrollHeight;}
+btn.onclick=async function(){
+  if(!('serial' in navigator)){alert(tx('unsup'));return;}
+  if(!confirm(tx('e_conf')))return;
+  var port;try{port=await navigator.serial.requestPort();}catch(e){return;}
+  btn.disabled=true;out.textContent='';var tr=new Transport(port,true);
+  try{
+    log(tx('e_conn'));
+    var ld=new ESPLoader({transport:tr,baudrate:115200,terminal:{clean(){},writeLine(){},write(){}}});
+    var chip=await ld.main();log(tx('e_chip')+chip);
+    log(tx('e_run'));await ld.eraseFlash();
+    try{await ld.after('hard_reset');}catch(e){}
+    log(tx('e_done'));
+  }catch(e){log(tx('e_err')+(e&&e.message?e.message:e));}
+  try{await tr.disconnect();}catch(e){}
+  btn.disabled=false;
+};
+</script>
+</body></html>

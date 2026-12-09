@@ -1,0 +1,16 @@
+{
+  "name": "MeshCore Tailscale Repeater",
+  "version": "v1.19-tsr.0.1",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "firmware/MeshCore-Tailscale-Repeater_v1.19-tsr.0.1_XiaoS3WIO_merged.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}
