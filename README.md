@@ -14,8 +14,8 @@
 
 Firmware za MeshCore **repeater** na **Seeed XIAO ESP32-S3 + Wio-SX1262** s ugrađenim
 **Tailscale VPN-om**. Dva ili više takvih repeatera, svaki na svom WiFi-ju s internetom,
-povezuju udaljene LoRa mreže u jednu: što jedan čuje na LoRa-i, drugi ponovi na svojoj
-strani. Bez Raspberry Pi-ja, računala, otvaranja portova i javne IP adrese.
+povezuju udaljene Meshcore mreže u jednu: što jedan čuje na jednoj strani MeshCore mreže,
+drugi ponovi na svojoj strani. Bez Raspberry Pi-ja, računala, otvaranja portova i javne IP adrese.
 
 ## Značajke
 - MeshCore repeater (osnova **v1.19.0**) s Tailscale mostom
@@ -60,8 +60,8 @@ Izvorni kod nije javan; ovaj repozitorij sadrži izdanja (binarne datoteke), web
 
 Firmware for a MeshCore **repeater** on the **Seeed XIAO ESP32-S3 + Wio-SX1262** with
 **Tailscale** built in. Two or more of these repeaters, each on its own WiFi with internet
-access, join distant LoRa meshes into one: whatever one hears on LoRa, the other repeats on
-its side. No Raspberry Pi, no computer, no port forwarding, no public IP.
+access, join distant MeshCore networks into one: whatever one hears on its side of the MeshCore
+network, the other repeats on its side. No Raspberry Pi, no computer, no port forwarding, no public IP.
 
 ### Features
 - MeshCore repeater (based on **v1.19.0**) with a Tailscale bridge
