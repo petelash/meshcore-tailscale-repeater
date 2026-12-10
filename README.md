@@ -21,6 +21,7 @@ drugi ponovi na svojoj strani. Bez Raspberry Pi-ja, računala, otvaranja portova
 - MeshCore repeater (osnova **v1.19.0**) s Tailscale mostom
 - Mreže s različitim radio postavkama (npr. SF7 i SF8) postaju jedna mreža
 - Tailscale u samom čvoru: izravna veza ili DERP relej (Frankfurt), automatsko ponovno spajanje
+- Samooporavak: ako Tailscale ili WiFi dulje ne rade, repeater ih sam ponovno pokrene, a po potrebi i sebe
 - Svaki paket preko interneta ide tri puta (0 / 0,5 / 1,5 s), duplikate druga strana odbaci
 - WiFi portal (HR/EN): pri prvom pokretanju ili tipkom na Wio modulu
 - Status stranica na lokalnoj adresi čvora: WiFi i signal, Tailscale, peerovi, brojači, nadogradnja
@@ -67,6 +68,7 @@ network, the other repeats on its side. No Raspberry Pi, no computer, no port fo
 - MeshCore repeater (based on **v1.19.0**) with a Tailscale bridge
 - Meshes with different radio settings (e.g. SF7 and SF8) become one mesh
 - Tailscale on the node itself: direct path or DERP relay (Frankfurt), automatic reconnect
+- Self-recovery: if Tailscale or WiFi stay down, the repeater restarts them, and itself if needed
 - Every packet goes over the internet three times (0 / 0.5 / 1.5 s); the far side drops duplicates
 - WiFi setup portal (HR/EN): on first start or with the button on the Wio module
 - Status page on the node's LAN address: WiFi and signal, Tailscale, peers, counters, updates

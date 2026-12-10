@@ -1,5 +1,24 @@
 # Changelog
 
+## v1.19-tsr.0.2
+
+Reliability fixes, shared with MeshCore Tailscale Companion v1.19-tsc.0.8.
+
+- **Fix: rare crash and reboot under Tailscale traffic.** MicroLink called the WireGuard
+  driver from its own task while the network thread was sending through it at the same
+  time. All WireGuard calls now run on the network thread.
+- **Fix: larger messages from the Tailscale control server were lost** (anything over ~4 KB:
+  peer lists, new keys, new addresses). After one was lost the rest of that connection was
+  unreliable too, so the repeater could miss that another bridge changed its key or address.
+- **The repeater now notices a dead control-server connection** and reconnects. Before, it
+  could stay "connected" to a connection that had silently died and get no peer updates.
+- **WiFi:** every new WiFi address (also after a very short drop) reconnects Tailscale at
+  once; while WiFi is down the repeater retries the connection itself every 30 s.
+- **Self-recovery:** if Tailscale does not work for 3 minutes although WiFi is up, the
+  repeater restarts Tailscale; after 10 minutes (or 20 minutes without WiFi) it restarts
+  itself. Repeated restarts double the wait, up to 60 minutes. Never during a firmware
+  update or while the setup portal is open.
+
 ## v1.19-tsr.0.1
 
 First release under the name **MeshCore Tailscale Repeater** (previously "MeshCore Tailscale Bridge", v1.18.0.x).
