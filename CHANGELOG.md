@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.19-tsr.0.3
+
+- **New board: LilyGO T3-S3 v1.3 (SX1262, OLED).** Same repeater and bridge, plus a status
+  screen: repeater name, WiFi network and IP, Tailscale state, peer count and IP, and the
+  bridge secret. A short press on BOOT turns the screen on; it turns itself off after
+  2 minutes (OLED wear). Holding BOOT for 3 s opens the setup portal. 4 MB flash layout
+  with two OTA slots. The web flasher now asks which board you have.
+- **Clock sync over NTP.** Once WiFi is up the repeater sets its clock from the internet and
+  re-syncs every hour, so advert and message times are right without `clock sync`.
+
 ## v1.19-tsr.0.2
 
 Reliability fixes, shared with MeshCore Tailscale Companion v1.19-tsc.0.8.

@@ -12,7 +12,7 @@
 > ### 👉 [Web flasher: instalacija, nadogradnja i postavke](https://petelash.github.io/meshcore-tailscale-repeater/)
 > https://petelash.github.io/meshcore-tailscale-repeater/ (Chrome ili Edge na računalu)
 
-Firmware za MeshCore **repeater** na **Seeed XIAO ESP32-S3 + Wio-SX1262** s ugrađenim
+Firmware za MeshCore **repeater** na **Seeed XIAO ESP32-S3 + Wio-SX1262** ili **LilyGO T3-S3 v1.3 (SX1262, OLED)** s ugrađenim
 **Tailscale VPN-om**. Dva ili više takvih repeatera, svaki na svom WiFi-ju s internetom,
 povezuju udaljene Meshcore mreže u jednu: što jedan čuje na jednoj strani MeshCore mreže,
 drugi ponovi na svojoj strani. Bez Raspberry Pi-ja, računala, otvaranja portova i javne IP adrese.
@@ -59,7 +59,7 @@ Izvorni kod nije javan; ovaj repozitorij sadrži izdanja (binarne datoteke), web
 
 ## English
 
-Firmware for a MeshCore **repeater** on the **Seeed XIAO ESP32-S3 + Wio-SX1262** with
+Firmware for a MeshCore **repeater** on the **Seeed XIAO ESP32-S3 + Wio-SX1262** or the **LilyGO T3-S3 v1.3 (SX1262, OLED)** with
 **Tailscale** built in. Two or more of these repeaters, each on its own WiFi with internet
 access, join distant MeshCore networks into one: whatever one hears on its side of the MeshCore
 network, the other repeats on its side. No Raspberry Pi, no computer, no port forwarding, no public IP.

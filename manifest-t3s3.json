@@ -1,0 +1,16 @@
+{
+  "name": "MeshCore Tailscale Repeater (LilyGO T3-S3)",
+  "version": "v1.19-tsr.0.3",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "firmware/MeshCore-Tailscale-Repeater_v1.19-tsr.0.3-t3s3_T3S3_merged.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}

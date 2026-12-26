@@ -35,6 +35,10 @@ a{color:var(--acc)}code{background:var(--bg);padding:1px 5px;border-radius:4px}
 .pwline{font-size:1.1em;margin:0 0 10px}.pwline .big{font-size:1.25em;color:#fff;background:var(--bg);padding:2px 8px;border-radius:6px;font-family:monospace}
 .card.er{border-color:#8a2b2b}.card.er .btn.sec{color:#f3b7b7;border-color:#f3b7b7}
 #erlog{display:none;white-space:pre-wrap;background:var(--bg);border-radius:6px;padding:8px;font-size:.8em;max-height:180px;overflow:auto;margin:10px 0 0}
+.boards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+.boards button{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px 8px;font:inherit;font-weight:700;cursor:pointer;text-align:center;min-width:0}
+.boards button small{display:block;font-weight:400;color:var(--muted);font-size:.8em;margin-top:2px}
+.boards button.on{border-color:var(--acc);background:#13303a;box-shadow:0 0 0 1px var(--acc) inset}
 .devname{font-size:1.2em;font-weight:700;margin:0 0 6px;color:#fff}
 p.credit{color:var(--muted);font-size:.78em;text-align:center;margin:4px 0 20px}
 label{display:block;font-size:.85em;color:var(--muted);margin:10px 0 3px}
@@ -62,7 +66,7 @@ details summary{cursor:pointer;color:var(--acc);font-size:.92em;margin-top:12px}
 
 <div class="card dev">
 <h2 data-i="d_t"></h2>
-<p class="devname">Seeed Studio XIAO ESP32-S3 + Wio-SX1262</p>
+<div class="boards"><button type="button" id="bd-xiao" onclick="setBoard('xiao')">Seeed XIAO ESP32-S3<small>+ Wio-SX1262</small></button><button type="button" id="bd-t3s3" onclick="setBoard('t3s3')">LilyGO T3-S3 v1.3<small>SX1262 · OLED</small></button></div>
 <p class="muted" data-h="d_1"></p>
 <p class="warn" data-h="d_2"></p>
 </div>
@@ -181,20 +185,26 @@ details summary{cursor:pointer;color:var(--acc);font-size:.92em;margin-top:12px}
 <p class="credit" data-i="credit"></p>
 </main>
 <script>
-var VER='v1.19-tsr.0.2';
+var VER='v1.19-tsr.0.3';
+var BOARD='xiao';
+var MAN={xiao:['manifest.json','manifest-update.json'],t3s3:['manifest-t3s3.json','manifest-t3s3-update.json']};
 var REPO='https://github.com/petelash/meshcore-tailscale-repeater';
 var PDF_HR='docs/MeshCore-Tailscale-Repeater_upute_HR.pdf',PDF_EN='docs/MeshCore-Tailscale-Repeater_guide_EN.pdf';
 var T={hr:{sub:"Flasher i postavke · "+VER,
-d_t:"Uređaj",
+d_t:"Odaberi uređaj",
 d_1:"Seeed Studio <b>XIAO ESP32S3 &amp; Wio-SX1262 Kit</b> (XIAO ESP32-S3 s 8 MB flasha i 8 MB PSRAM-a, s Wio-SX1262 LoRa pločicom). MeshCore repeater koji preko Tailscalea povezuje udaljene MeshCore mreže.",
-d_2:"⚠️ Samo za ovaj uređaj. Ne flashaj na druge ploče (Heltec, LilyGO, RAK, obični XIAO ESP32-S3 bez Wio-SX1262, XIAO nRF52840 …): neće raditi.",
+d_2:"⚠️ Prije instalacije odaberi pravu pločicu gore. Firmware za drugu pločicu neće raditi (ne pokrene se ili ne nađe radio); ništa se ne pokvari, samo instaliraj pravi.",
+"d_1@t3s3":"MeshCore repeater koji preko Tailscalea povezuje udaljene MeshCore mreže, na LilyGO <b>T3-S3 v1.3</b> sa <b>SX1262</b> LoRa čipom i OLED ekranom (ESP32-S3, 4 MB flasha, 2 MB PSRAM-a). Na ekranu: naziv repeatera, WiFi i IP, Tailscale stanje i IP te tajni ključ mosta. Ekran se pali kratkim pritiskom tipke <b>BOOT</b> i sam se gasi nakon 2 minute.",
+"d_2@t3s3":"⚠️ Samo za T3-S3 sa <b>SX1262</b> (piše na LoRa modulu). Verzije sa SX1276, SX1280 ili LR1121 nisu podržane.",
 pdf:"📘 <b>Upute (PDF):</b> <a href=\""+PDF_HR+"\">preuzmi upute</a> · <a href=\""+PDF_EN+"\">English</a><br><span class=\"muted\">Što je Tailscale most, Tailscale ključ, flashanje, postavljanje, provjera.</span>",
 i_t:"Prva instalacija",
 i_1:"Otvori ovu stranicu u <b>Chromeu ili Edgeu</b> na računalu.",
 i_2:"Spoji uređaj USB-C kabelom (s podatkovnim linijama). Antenu spoji prije uključivanja.",
 i_3:"Klikni <b>Instaliraj</b> i odaberi port uređaja.<br><span class=\"muted\">Ako se port ne pojavi: drži tipku <b>B</b> (BOOT), kratko pritisni <b>R</b> (RESET), pusti B, pa pokušaj ponovno.</span>",
+"i_3@t3s3":"Klikni <b>Instaliraj</b> i odaberi port uređaja.<br><span class=\"muted\">Ako se port ne pojavi: drži tipku <b>BOOT</b>, kratko pritisni <b>RST</b>, pusti BOOT, pa pokušaj ponovno.</span>",
 i_4:"Pričekaj kraj: flasher prvo obriše cijeli uređaj, pa upiše firmware (1 do 2 minute).",
 i_5:"Pritisni <b>R</b> (RESET) na uređaju, pa podesi uređaj u kartici <b>Postavke preko USB-a</b> ispod (ili preko WiFi portala).",
+"i_5@t3s3":"Pritisni <b>RST</b> na uređaju, pa podesi uređaj u kartici <b>Postavke preko USB-a</b> ispod (ili preko WiFi portala).",
 i_btn:"Instaliraj",
 i_note:"Briše sve na uređaju. Koristi za prvu instalaciju ili prelazak s drugog firmwarea.",
 u_t:"Nadogradnja (zadrži postavke)",
@@ -226,21 +236,26 @@ m_inv:"Neispravna vrijednost: ",m_disc:"Odspojeno.",m_busy:"Port je zauzet. Odsp
 e_t:"Brisanje flasha",e_1:"Briše <b>cijeli flash</b> uređaja: firmware, postavke, Tailscale prijavu i identitet čvora. Koristi ako uređaj ne pokreće firmware (npr. u serijskom ispisu stalno <code>invalid header</code>).",e_2:"Nakon brisanja klikni <b>Instaliraj</b> iznad.",e_btn:"Obriši flash",e_conf:"Obrisati CIJELI flash uređaja? Ovo se ne može poništiti.",e_conn:"Spajanje…",e_chip:"Čip: ",e_run:"Brišem flash, može potrajati do 1 minute…",e_done:"Gotovo: flash je obrisan. Sad klikni Instaliraj.",e_err:"Greška: ",
 a_t:"Postavljanje bez računala (WiFi portal)",pw_ap:"WiFi mreža uređaja:",pw_pw:"Lozinka:",
 a_1:"Novi uređaj sam podigne WiFi portal. Na mobitelu se spoji na <code>MeshCore-TS-Repeater-XXXX</code> (lozinka <code>password</code>), stranica se otvori sama (ili <a href=\"http://192.168.4.1/\">http://192.168.4.1/</a>). Kasnije ga otvara <b>tipka na Wio modulu</b>.",
+"a_1@t3s3":"Novi uređaj sam podigne WiFi portal (vidi se i na ekranu). Na mobitelu se spoji na <code>MeshCore-TS-Repeater-XXXX</code> (lozinka <code>password</code>), stranica se otvori sama (ili <a href=\"http://192.168.4.1/\">http://192.168.4.1/</a>). Kasnije ga otvaraš tako da <b>držiš tipku BOOT 3 sekunde</b>.",
 links:"📘 <b><a href=\""+PDF_HR+"\">PDF upute</a></b> · <a href=\""+REPO+"/releases\">Izdanja</a> · <a href=\""+REPO+"\">GitHub</a>",
 unsup:"Ovaj preglednik ne podržava flashanje preko USB-a. Koristi Chrome ili Edge na računalu.",
 https:"Stranica mora biti otvorena preko HTTPS-a.",
 credit:"© 2026 Marinko Vrbanić · MeshCore Hrvatska · MIT licenca · Neslužbeni projekt, nije povezan s MeshCore projektom ni s Tailscale Inc."},
 en:{sub:"Flasher & settings · "+VER,
-d_t:"Device",
+d_t:"Choose your device",
 d_1:"Seeed Studio <b>XIAO ESP32S3 &amp; Wio-SX1262 Kit</b> (XIAO ESP32-S3 with 8 MB flash and 8 MB PSRAM, with the Wio-SX1262 LoRa board). A MeshCore repeater that links distant MeshCore networks over Tailscale.",
-d_2:"⚠️ For this device only. Do not flash it to other boards (Heltec, LilyGO, RAK, a plain XIAO ESP32-S3 without the Wio-SX1262, XIAO nRF52840 …): it will not work.",
+d_2:"⚠️ Pick the right board above before installing. Firmware for the other board won't work (it doesn't start or doesn't find the radio); nothing breaks, just install the right one.",
+"d_1@t3s3":"A MeshCore repeater that links distant MeshCore networks over Tailscale, on a LilyGO <b>T3-S3 v1.3</b> with the <b>SX1262</b> LoRa chip and an OLED screen (ESP32-S3, 4 MB flash, 2 MB PSRAM). The screen shows the repeater name, WiFi and IP, Tailscale state and IP, and the bridge secret. A short press on <b>BOOT</b> turns it on; it turns itself off after 2 minutes.",
+"d_2@t3s3":"⚠️ Only for the T3-S3 with the <b>SX1262</b> (printed on the LoRa module). The SX1276, SX1280 and LR1121 versions are not supported.",
 pdf:"📘 <b>Guide (PDF):</b> <a href=\""+PDF_EN+"\">download the guide</a> · <a href=\""+PDF_HR+"\">Hrvatski</a><br><span class=\"muted\">What the Tailscale bridge is, the Tailscale key, flashing, setup, checking it works.</span>",
 i_t:"First installation",
 i_1:"Open this page in <b>Chrome or Edge</b> on a computer.",
 i_2:"Connect the device with a USB-C cable (one with data lines). Attach the antenna before powering it.",
 i_3:"Click <b>Install</b> and choose the device's port.<br><span class=\"muted\">If no port shows up: hold button <b>B</b> (BOOT), briefly press <b>R</b> (RESET), release B and try again.</span>",
+"i_3@t3s3":"Click <b>Install</b> and choose the device's port.<br><span class=\"muted\">If no port shows up: hold <b>BOOT</b>, briefly press <b>RST</b>, release BOOT and try again.</span>",
 i_4:"Wait until it finishes: the flasher first erases the whole device, then writes the firmware (1 to 2 minutes).",
 i_5:"Press <b>R</b> (RESET) on the device, then set it up in the <b>Settings over USB</b> card below (or through the WiFi portal).",
+"i_5@t3s3":"Press <b>RST</b> on the device, then set it up in the <b>Settings over USB</b> card below (or through the WiFi portal).",
 i_btn:"Install",
 i_note:"Erases everything on the device. Use for the first installation or when coming from another firmware.",
 u_t:"Update (keep settings)",
@@ -272,12 +287,23 @@ m_inv:"Invalid value: ",m_disc:"Disconnected.",m_busy:"The port is busy. Disconn
 e_t:"Erase flash",e_1:"Erases the device's <b>entire flash</b>: firmware, settings, Tailscale login and the node identity. Use it if the device does not start the firmware (e.g. the serial output keeps showing <code>invalid header</code>).",e_2:"After erasing, click <b>Install</b> above.",e_btn:"Erase flash",e_conf:"Erase the device's ENTIRE flash? This cannot be undone.",e_conn:"Connecting…",e_chip:"Chip: ",e_run:"Erasing flash, this can take up to 1 minute…",e_done:"Done: the flash is erased. Now click Install.",e_err:"Error: ",
 a_t:"Setup without a computer (WiFi portal)",pw_ap:"Device WiFi network:",pw_pw:"Password:",
 a_1:"A new device starts a WiFi portal by itself. On your phone join <code>MeshCore-TS-Repeater-XXXX</code> (password <code>password</code>); the page opens by itself (or <a href=\"http://192.168.4.1/\">http://192.168.4.1/</a>). Later the <b>button on the Wio module</b> opens it.",
+"a_1@t3s3":"A new device starts a WiFi portal by itself (also shown on the screen). On your phone join <code>MeshCore-TS-Repeater-XXXX</code> (password <code>password</code>); the page opens by itself (or <a href=\"http://192.168.4.1/\">http://192.168.4.1/</a>). Later you open it by <b>holding BOOT for 3 seconds</b>.",
 links:"📘 <b><a href=\""+PDF_EN+"\">PDF guide</a></b> · <a href=\""+REPO+"/releases\">Releases</a> · <a href=\""+REPO+"\">GitHub</a>",
 unsup:"This browser can't flash over USB. Use Chrome or Edge on a computer.",
 https:"The page must be opened over HTTPS.",
 credit:"© 2026 Marinko Vrbanić · MeshCore Hrvatska · MIT licence · Unofficial project, not affiliated with MeshCore or Tailscale Inc."}};
 var LANG='hr';
-function tx(k){return T[LANG][k]!==undefined?T[LANG][k]:k;}
+function tx(k){var b=T[LANG][k+'@'+BOARD];if(b!==undefined)return b;return T[LANG][k]!==undefined?T[LANG][k]:k;}
+function setBoard(b){
+  if(!MAN[b])b='xiao';BOARD=b;
+  document.getElementById('bd-xiao').className=b=='xiao'?'on':'';
+  document.getElementById('bd-t3s3').className=b=='t3s3'?'on':'';
+  var i=document.getElementById('inst'),u=document.getElementById('upd');
+  i.setAttribute('manifest',MAN[b][0]);i.manifest=MAN[b][0];
+  u.setAttribute('manifest',MAN[b][1]);u.manifest=MAN[b][1];
+  setLang(LANG);
+  try{localStorage.setItem('mcb',b)}catch(x){}
+}
 function setLang(l){
   LANG=l;document.documentElement.lang=l;
   document.getElementById('b-en').className=l=='en'?'on':'';
@@ -438,7 +464,10 @@ async function conSend(){var i=$('conin'),c=i.value.trim();if(!c||!writer)return
 
 var s=null;try{s=localStorage.getItem('mcl')}catch(x){}
 if(!s)s=((navigator.language||'en').toLowerCase().indexOf('hr')==0)?'hr':'en';
-setLang(s);
+LANG=s;
+var b=(location.hash||'').replace('#','');
+if(!MAN[b]){b=null;try{b=localStorage.getItem('mcb')}catch(x){}}
+setBoard(b||'xiao');
 </script>
 <script type="module">
 import {ESPLoader,Transport} from "https://unpkg.com/esptool-js@0.5.4/bundle.js";
